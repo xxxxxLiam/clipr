@@ -19,7 +19,7 @@ binaries shipped with Clipr.
 | Component | Licence | What Clipr uses it for | Where it ships |
 |---|---|---|---|
 | [**ffmpeg**](#ffmpeg) | GPL v3 or later | Cuts segments and joins them into one file | `resources/bin/` |
-| [**bgutil-ytdlp-pot-provider**](#bgutil-ytdlp-pot-provider) | GPL v3.0 | Mints a PO token so yt-dlp can get better-than-360p formats anonymously | not shipped yet |
+| [**bgutil-ytdlp-pot-provider**](#bgutil-ytdlp-pot-provider) | GPL v3.0 | A small local helper that lets yt-dlp reach full-quality video formats without a sign-in | `resources/pot-provider/` |
 | [**yt-dlp**](#yt-dlp) | The Unlicense (public domain) | Reads video metadata, subtitles and comments; downloads media | `resources/bin/` |
 | [**Deno**](#deno) | MIT | JavaScript runtime that yt-dlp's challenge step needs | `resources/bin/` |
 | [**Electron**](#electron) | MIT (embeds Chromium and Node.js) | The application shell | Inside the app |
@@ -29,8 +29,8 @@ binaries shipped with Clipr.
 > **How the bundled programs run.** Each of the three bundled binaries (ffmpeg,
 > yt-dlp, Deno) runs as a **separate process**, started with command-line
 > arguments. None is linked into the application. They are installed under
-> `resources/bin/`, with a `.exe` suffix on Windows. The PO token provider
-> below runs the same way, once it ships.
+> `resources/bin/`, with a `.exe` suffix on Windows. The bgutil helper below
+> runs the same way.
 
 ---
 
@@ -82,10 +82,8 @@ release of Clipr and cannot obtain it from the links above, open an issue at
 
 **GNU General Public License v3.0**
 
-**Not shipped in any Clipr release yet.** This entry is added ahead of the
-feature so the disclosure is already in place for the first release that
-includes it — if your copy of Clipr does not have a PO token provider,
-check that release's notes; this project has not shipped it yet.
+**Shipped with Clipr 20.0 and later**, on macOS, Windows and Linux, under
+`resources/pot-provider/`.
 
 Used only on YouTube links, as a local PO (Proof of Origin) token provider
 that lets yt-dlp request formats some player clients withhold from an
