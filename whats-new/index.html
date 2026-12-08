@@ -633,6 +633,89 @@
 
       (function () {
         var NOTES = {
+  "20.0": {
+    "interim": true,
+    "intro": "Full 1080p downloads without signing in, a clearer prompt for gated videos, and many smaller fixes.",
+    "highlights": [],
+    "cards": [],
+    "changes": [
+      {
+        "group": "New",
+        "title": "1080p without signing in",
+        "text": "Normal videos now download at up to 1080p with no sign-in. Signing in is only for gated videos."
+      },
+      {
+        "group": "New",
+        "title": "Sign-in prompt",
+        "text": "When a video needs you signed in, a Sign in prompt appears right there and the download tries again once you are."
+      },
+      {
+        "group": "Improved",
+        "title": "Retries",
+        "text": "Downloads retry on their own when YouTube gives no usable version or refuses the transcript."
+      },
+      {
+        "group": "Improved",
+        "title": "Made clips",
+        "text": "A clip you have made leaves the Bank, and Undo brings it back. Made clips also leave Export for good."
+      },
+      {
+        "group": "Improved",
+        "title": "Removing rows",
+        "text": "Removing a row in History or Videos now takes a press and hold."
+      },
+      {
+        "group": "Improved",
+        "title": "Videos list",
+        "text": "The video you last added or clipped from sits at the top of the Videos list."
+      },
+      {
+        "group": "Improved",
+        "title": "Zoom",
+        "text": "Timeline zoom moves in even steps, eases in and out, and stops at Fit. Cmd or Ctrl with + and - also zoom."
+      },
+      {
+        "group": "Improved",
+        "title": "Name clashes",
+        "text": "Clip names only clash within the same campaign, and the warning says which video the clash is on."
+      },
+      {
+        "group": "Improved",
+        "title": "Preview",
+        "text": "Preview plays every section, even when a clip's sections are not in video order."
+      },
+      {
+        "group": "Improved",
+        "title": "Section trash",
+        "text": "The section trash button sits inside each clip box, so the skipped label no longer covers it."
+      },
+      {
+        "group": "Improved",
+        "title": "Updates",
+        "text": "A copy of Clipr left open asks every four hours whether a newer version exists."
+      },
+      {
+        "group": "Improved",
+        "title": "Smaller app",
+        "text": "Clipr is smaller: a duplicate copy of one bundled tool was removed."
+      },
+      {
+        "group": "Improved",
+        "title": "Symbols and phrases",
+        "text": "Symbols and phrases has its own icon at the top right, and each phrase offers the Arabic to copy."
+      },
+      {
+        "group": "Fixed",
+        "title": "Export list",
+        "text": "Undo, Making and Offline rows no longer shrink to a sliver in the Export list."
+      },
+      {
+        "group": "Fixed",
+        "title": "Folders",
+        "text": "Locations and campaigns save into exactly the folder you picked, with nothing added inside."
+      }
+    ]
+  },
   "19.2": {
     "intro": "Build one clip from several sections, join them by touching, type exact In and Out times, and a new look for every icon.",
     "highlights": [
@@ -1260,15 +1343,30 @@
   }
 }
 ;
-        var API = "https://api.github.com/repos/xxxxxLiam/clipr/releases?per_page=30";
+        var API = "https://api.github.com/repos/xxxxxLiam/clipr/releases?per_page=100";
         var ASSETS = [["macOS", "Clipr-macOS-AppleSilicon.dmg"], ["Windows", "Clipr-Windows-x64-Setup.exe"], ["Linux", "Clipr-Linux-x64.AppImage"]];
-        var DEV = /^(refactor|chore|test|docs|ci|build)\b|^fix\(ci\)/i;
+        var DEV = /^(refactor|chore|test|docs|ci|build)\b|^fix\(ci\)|^(feat|fix|perf|style)(\([^)]*\))?:/i;
+        var CODE = /\b[a-z]+(?:[A-Z][a-z]+)+\b/;
         var GROUPS = ["New", "Improved", "Fixed"];
         var box = document.getElementById("releases");
         function el(tag, attrs, text) { var e = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (text) e.textContent = text; return e; }
+        // Work that is not public never reaches this page (Liam, 8 Dec). Those words are kept here as hashes, so this file does not name them.
+        var HIDE = [4011007077,1426954190,779334762,1018177882,12610708,876337782,1749657154,1708488788,2391105030,668295191,3012510434,1515218624,3297445073,513420497,2523074583,2267665723,4002569197,1212510798,652188557,1863240553,2560922182,3889334497,2654318443,1315902688,2817264825,3801969133,3467677108,3808277314,119893648].concat(window.CLIPR_WN_HIDE || []);
+        function hash(t) { var x = 0x811c9dc5; for (var i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x; }
+        function private_(l) {
+          var w = l.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" "), s = w.map(function (x) { return x.replace(/s$/, ""); });
+          for (var i = 0; i < w.length; i++) {
+            var c = [w[i], s[i]];
+            if (i + 1 < w.length) c.push(w[i] + " " + w[i + 1], s[i] + " " + s[i + 1], w[i] + " " + s[i + 1], s[i] + " " + w[i + 1]);
+            for (var k = 0; k < c.length; k++) if (HIDE.indexOf(hash(c[k])) > -1) return true;
+          }
+          return false;
+        }
+        // Fallback notes from a release body (used only when there is no hand-written entry): a commit marked [skip release] is internal and never shown.
         function clean(body) {
-          return String(body || "").split("\n").map(function (l) { return l.replace(/^\s*[-*]\s*/, "").replace(/\s*\[skip release\]\s*/gi, "").replace(/\s*\((?:#\d+|[A-Z]\d?-\d+(?:, [A-Z]\d?-\d+)*)\)/g, "").replace(/^Renderer:\s*/i, "").trim(); })
-            .filter(function (l) { return l && !/^Release v?\d/i.test(l) && !DEV.test(l); });
+          return String(body || "").split("\n").filter(function (l) { return !/\[skip release\]/i.test(l); })
+            .map(function (l) { return l.replace(/^\s*[-*]\s*/, "").replace(/\s*\((?:#\d+|[A-Z]\d?-\d+(?:, [A-Z]\d?-\d+)*)\)/g, "").replace(/^Renderer:\s*/i, "").trim(); })
+            .filter(function (l) { return l && !/^Release v?\d/i.test(l) && !DEV.test(l) && !CODE.test(l) && !private_(l); });
         }
         // One entry per minor (Liam, 25 Nov): 19.2.0 and 19.2.1 are one "19.2" section; downloads come from its newest patch.
         function parts(r) { var m = String(r.tag_name).replace(/^v/, "").split("."); return [+m[0] || 0, +m[1] || 0, +m[2] || 0]; }
@@ -1392,8 +1490,13 @@
           var b = el("div", { "class": "body" }); if (e.changes.length) b.appendChild(groups(e.changes)); b.appendChild(installers(r)); d.appendChild(b);
           return d;
         }
-        fetch(API, { headers: { Accept: "application/vnd.github+json" } })
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        // Every release, not just the newest 30: 100 a page, up to 5 pages. A later page that fails keeps what already loaded.
+        function getAll(page, have) {
+          return fetch(API + "&page=" + page, { headers: { Accept: "application/vnd.github+json" } })
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (list) { have = have.concat(list); return list.length >= 100 && page < 5 ? getAll(page + 1, have) : have; }, function (e) { if (page > 1) return have; throw e; });
+        }
+        getAll(1, [])
           .then(function (list) {
             list = list.filter(function (r) { return !r.draft && !r.prerelease && r.published_at; });
             box.textContent = "";

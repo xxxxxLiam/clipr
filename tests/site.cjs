@@ -458,12 +458,54 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
       }
     }
     const c2 = await browser.newContext({ userAgent: WIN, viewport: { width: 375, height: 900 }, reducedMotion: "reduce" });
-    await c2.route("https://api.github.com/**", (r) => r.fulfill({ json: [{ tag_name: "v99.0.0", published_at: "2026-12-01T10:00:00Z", draft: false, prerelease: false, body: "- A new thing [skip release]\n- Another thing" }] }));
+    await c2.route("https://api.github.com/**", (r) => r.fulfill({ json: [{ tag_name: "v99.0.0", published_at: "2026-12-01T10:00:00Z", draft: false, prerelease: false, body: "- A new thing\n- Another thing [skip release]" }] }));
     const p2 = await c2.newPage();
     await p2.goto(url + "whats-new/");
     await p2.waitForSelector(".wn-latest");
-    check("run 4: a newest version with no hand-written notes still renders (no tiles, cleaned list, no earlier-versions block)", (await p2.locator(".wn-sec").count()) === 0 && /A new thing/.test(await p2.locator(".wn-latest").innerText()) && !/skip release/.test(await p2.locator(".wn-latest").innerText()) && (await p2.locator(".wn-row").count()) === 0 && (await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0);
+    check("run 4: a newest version with no hand-written notes still renders (no tiles, cleaned list, no earlier-versions block)", (await p2.locator(".wn-sec").count()) === 0 && /A new thing/.test(await p2.locator(".wn-latest").innerText()) && !/Another thing|skip release/.test(await p2.locator(".wn-latest").innerText()) && (await p2.locator(".wn-row").count()) === 0 && (await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0);
     await c2.close();
+    {
+      // Liam, 8 Dec (audit run 5, G5-2): the fallback never shows internal commit lines, developer lines or private work. The private words are kept as hashes in the page; the test adds one harmless word through the same hook.
+      const rel = (tag, d, body) => ({ tag_name: tag, published_at: d + "T10:00:00Z", draft: false, prerelease: false, body });
+      const body = ["- Release v99.1.0", "- Videos open faster", "- Quiet internal tidy-up [skip release]", "- feat(engine): something for developers", "- Fix the saveFolderState helper", "- Zebra mode for the timeline"].join("\n");
+      const run12 = async (hide) => {
+        const x = await browser.newContext({ userAgent: WIN, viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+        if (hide) await x.addInitScript((h) => { window.CLIPR_WN_HIDE = h; }, hide);
+        await x.route("https://api.github.com/**", (r) => r.fulfill({ json: [rel("v99.1.0", "2026-12-08", body)] }));
+        const xp = await x.newPage();
+        await xp.goto(url + "whats-new/");
+        await xp.waitForSelector(".wn-latest");
+        const txt = await xp.locator(".wn-latest").innerText();
+        await x.close();
+        return txt;
+      };
+      const hashZebra = (() => { let h = 0x811c9dc5; for (const ch of "zebra") { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h; })();
+      const withHide = await run12([hashZebra]);
+      const without = await run12(null);
+      check("run 12 fallback: lines marked [skip release], developer lines (feat(...), code names) and a hidden word never show; a plain public line still does", /Videos open faster/.test(withHide) && !/internal tidy|skip release|something for developers|saveFolderState|Zebra/i.test(withHide), withHide);
+      check("run 12 negative control: without the hidden word the same line shows, so the hook is what removes it", /Zebra mode/.test(without) && /Videos open faster/.test(without) && !/internal tidy/.test(without));
+    }
+    {
+      // Liam, 8 Dec (audit run 5, G5-7): What's new pages through every release, not only the newest 30.
+      const many = [];
+      for (let i = 0; i < 100; i++) many.push({ tag_name: "v30." + (i + 1) + ".0", published_at: "2026-12-01T10:00:00Z", draft: false, prerelease: false, body: "- Change " + (i + 1) });
+      const olderPage = [{ tag_name: "v2.0.0", published_at: "2026-01-01T10:00:00Z", draft: false, prerelease: false, body: "- An old thing" }];
+      const pageRun = async (second) => {
+        const x = await browser.newContext({ userAgent: WIN, viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+        const asked = [];
+        await x.route("https://api.github.com/**", (r) => { const u = new URL(r.request().url()); if (u.searchParams.has("per_page")) asked.push(u.searchParams.get("page")); r.fulfill({ json: u.searchParams.get("page") === "2" ? second : many }); });
+        const xp = await x.newPage();
+        await xp.goto(url + "whats-new/");
+        await xp.waitForSelector(".wn-latest");
+        await xp.waitForSelector(".wn-row");
+        const rows = await xp.locator(".wn-row > summary b").allInnerTexts();
+        await x.close();
+        return { rows, asked };
+      };
+      const two = await pageRun(olderPage), one = await pageRun([]);
+      check("run 12 paging: a full first page asks for the next page, and a version from page 2 is listed", two.asked.join() === "1,2" && two.rows.includes("Version 2.0.0"), JSON.stringify(two.asked) + " " + two.rows.slice(-2).join());
+      check("run 12 negative control: when page 2 has nothing, that version is not listed", !one.rows.includes("Version 2.0.0") && one.asked.join() === "1,2");
+    }
     const notes = JSON.parse(fs.readFileSync(path.join(ROOT, "src/whats-new.json"), "utf8"));
     const jargon = /skip release|refactor|chore|\bIPC\b|\bPR\b|parity|fixture|tsc|hook|lint/i;
     const probs = [];
@@ -497,11 +539,17 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
       return bad;
     };
     const refProbs = [];
-    for (const [v, n] of Object.entries(notes)) if (parseInt(v, 10) >= 19 && !(v === "19.0.0")) refProbs.push(...refSpec(n).map((m) => v + ": " + m));
+    // An entry flagged interim is plain text while its screenshots are still to come (Liam, 8 Dec); it may not carry half a layout.
+    const interimProbs = [];
+    for (const [v, n] of Object.entries(notes)) if (n.interim && ((n.highlights || []).length || (n.cards || []).length || !(n.changes || []).length || !n.intro)) interimProbs.push(v + ": an interim entry is intro and changes only");
+    check("run 12 interim: an entry waiting on screenshots has an intro and plain changes and no half-built layout", interimProbs.length === 0, interimProbs.join("; "));
+    for (const [v, n] of Object.entries(notes)) if (parseInt(v, 10) >= 19 && !(v === "19.0.0") && !n.interim) refProbs.push(...refSpec(n).map((m) => v + ": " + m));
     check("run 9 reference spec: every entry from 19.1.0 has a hero, a plain split and a flipped split with glow, two cards, eyebrows, captions, alt text and real screenshot files", refProbs.length === 0, refProbs.join("; "));
     const broken = JSON.parse(JSON.stringify(notes["19.2"]));
     broken.highlights[1].layout = "split-flip"; broken.cards.pop();
     check("run 9 negative control: an entry that drops the hero/split/flip order or a card fails the reference spec", refSpec(broken).length >= 2);
+    const textOnly = { intro: "x", highlights: [], cards: [], changes: [] };
+    check("run 12 interim negative control: a text-only entry without the interim flag fails the reference spec", refSpec(textOnly).length >= 2);
   }
   {
     const { page, ctx } = await openPage("download/", MAC, 1440);
