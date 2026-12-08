@@ -1,4 +1,87 @@
 {
+  "20.0": {
+    "interim": true,
+    "intro": "Full 1080p downloads without signing in, a clearer prompt for gated videos, and many smaller fixes.",
+    "highlights": [],
+    "cards": [],
+    "changes": [
+      {
+        "group": "New",
+        "title": "1080p without signing in",
+        "text": "Normal videos now download at up to 1080p with no sign-in. Signing in is only for gated videos."
+      },
+      {
+        "group": "New",
+        "title": "Sign-in prompt",
+        "text": "When a video needs you signed in, a Sign in prompt appears right there and the download tries again once you are."
+      },
+      {
+        "group": "Improved",
+        "title": "Retries",
+        "text": "Downloads retry on their own when YouTube gives no usable version or refuses the transcript."
+      },
+      {
+        "group": "Improved",
+        "title": "Made clips",
+        "text": "A clip you have made leaves the Bank, and Undo brings it back. Made clips also leave Export for good."
+      },
+      {
+        "group": "Improved",
+        "title": "Removing rows",
+        "text": "Removing a row in History or Videos now takes a press and hold."
+      },
+      {
+        "group": "Improved",
+        "title": "Videos list",
+        "text": "The video you last added or clipped from sits at the top of the Videos list."
+      },
+      {
+        "group": "Improved",
+        "title": "Zoom",
+        "text": "Timeline zoom moves in even steps, eases in and out, and stops at Fit. Cmd or Ctrl with + and - also zoom."
+      },
+      {
+        "group": "Improved",
+        "title": "Name clashes",
+        "text": "Clip names only clash within the same campaign, and the warning says which video the clash is on."
+      },
+      {
+        "group": "Improved",
+        "title": "Preview",
+        "text": "Preview plays every section, even when a clip's sections are not in video order."
+      },
+      {
+        "group": "Improved",
+        "title": "Section trash",
+        "text": "The section trash button sits inside each clip box, so the skipped label no longer covers it."
+      },
+      {
+        "group": "Improved",
+        "title": "Updates",
+        "text": "A copy of Clipr left open asks every four hours whether a newer version exists."
+      },
+      {
+        "group": "Improved",
+        "title": "Smaller app",
+        "text": "Clipr is smaller: a duplicate copy of one bundled tool was removed."
+      },
+      {
+        "group": "Improved",
+        "title": "Symbols and phrases",
+        "text": "Symbols and phrases has its own icon at the top right, and each phrase offers the Arabic to copy."
+      },
+      {
+        "group": "Fixed",
+        "title": "Export list",
+        "text": "Undo, Making and Offline rows no longer shrink to a sliver in the Export list."
+      },
+      {
+        "group": "Fixed",
+        "title": "Folders",
+        "text": "Locations and campaigns save into exactly the folder you picked, with nothing added inside."
+      }
+    ]
+  },
   "19.2": {
     "intro": "Build one clip from several sections, join them by touching, type exact In and Out times, and a new look for every icon.",
     "highlights": [
