@@ -303,7 +303,7 @@ PRIVACY = """
 <h2 id="no-account">No account, no ads, no tracking</h2>
 <p>You do not make an account to use Clipr. There are no ads in the app or on this site.</p>
 <h2 id="youtube-sign-in">Signing in to YouTube</h2>
-<p>YouTube serves 360p to anyone who is not signed in. For 1080p, Clipr asks once for a <code>cookies.txt</code> exported from your own browser, and walks you through it. That file stays on your computer and is never uploaded. You can skip it and work at 360p.</p>
+<p>Most videos need no sign-in and come down at up to 1080p. For a gated video (age-restricted, members-only or private), Clipr asks once for a <code>cookies.txt</code> exported from your own browser, and walks you through it. That file stays on your computer and is never uploaded. You can skip it and still download every other video.</p>
 <h2 id="reports">Problem reports</h2>
 <p>If something goes wrong, you can choose <strong>Help</strong> then <strong>Report a problem</strong>, write what you were doing in plain words and press <strong>Send report</strong>. Clipr adds the error, the version numbers and a cleaned-up log. <strong>Nothing is sent unless you press Send report</strong>, and you do not need an account of any kind. A crash screen has the same button.</p>
 <h2 id="updates">Updates and this site</h2>

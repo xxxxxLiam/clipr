@@ -35,7 +35,7 @@ check("theme-color", /^#[0-9a-f]{6}$/i.test(meta(/name="theme-color" content="([
 
 // ---- static: out-of-date product depiction (G-1, G-5, G-7)
 for (const [n, t] of [["index.html", html], ["README.md", readme]]) {
-  check(`${n}: no "(coming)" or "is coming"`, !/\(coming\)|is coming/i.test(t));
+  check(`${n}: no "(coming)" or "is coming"`, !/\(coming\)|is coming(?! soon)/i.test(t));
   check(`${n}: names DaVinci Resolve and Premiere Pro`, /DaVinci Resolve/.test(t) && /Premiere Pro/.test(t));
   check(`${n}: no pre-rebuild UI names`, !/Add segment|Cut as one file|Cut clip|Channel data|status chip|Copy diagnostics/i.test(t));
   check(`${n}: no public issue route`, !/issues\/new/.test(t) && !/free GitHub account/i.test(t));
@@ -48,7 +48,7 @@ check("README says Send report", /Send report/.test(readme));
 check("README screenshot alts describe the new captures", /alt="[^"]*Clip button/.test(readme) && /alt="[^"]*42-second range/.test(readme));
 check("screenshots are real captures at @2x", png("docs/screenshot.png").w === 2720 && png("docs/screenshot.png").h === 1556 && png("docs/segments.png").w === 2880);
 check("page has no 1080p section (G-7: the app and Help cover it)", !/Getting 1080p|status chip/.test(html));
-check("README 1080p copy points at the footer pill", /Sign in for 1080p/.test(readme) && /bottom of the window/.test(readme));
+check("README sign-in copy: gated videos only", /Signing in \(gated videos only\)/.test(readme) && /age-restricted/.test(readme));
 check("no mock-up leftovers (Decided here tag, dashed outline)", !/Decided here|decided|dashed/.test(html));
 check("Inter is self-hosted (no Google Fonts)", !/fonts\.(googleapis|gstatic)/.test(html) && fs.existsSync(path.join(ROOT, "fonts/inter-latin-wght.woff2")));
 check("only Clean Cut colours in the page CSS", [...html.matchAll(/#[0-9a-f]{6}\b/gi)].every((m) => ["0a0d0f","121619","181d21","232a2f","f2f5f6","94a0a5","8b979c","5fd8ca","b8e4ea","ff6363","141f22","2a4247","6f959b","121a1d","22363a","3f5b60"].includes(m[0].slice(1).toLowerCase())), [...new Set([...html.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0]))].join(" "));
@@ -67,7 +67,7 @@ check("message match: title, description and share text carry the hero promise, 
 check("install copy is plain language: no 'certificate' or '&&' explainer", !/paid (Windows )?certificate/.test(html) && !/<code>&amp;&amp;<\/code> means/.test(html));
 check("lockup C in header and footer: five outlined paths each (mark Frost + Ice, Clip, r stem, Ice r-cut), no old block-stem r", (html.match(/<svg class="lockup"[^>]*viewBox="0 0 436.92 144.29">(?:<path fill="#(?:B8E4EA|5FD8CA|F2F5F6)" d="[^"]+"\/>){5}<\/svg>/gi) || []).length === 2 && !/class="cutr"/.test(html));
 check("run 2 G2-1: the page states the 10-minute clip cap", /up to 10 minutes/i.test(html));
-check("run 2 G2-3: the page says sign-in gets 1080p and unsigned is 360p", /Sign in to YouTube once for 1080p/.test(html) && /360p/.test(html));
+check("run 2 G2-3: the page says 1080p needs no sign-in and sign-in is for gated videos", /Up to 1080p with no sign-in/.test(html) && /age-restricted, members-only or private/.test(html) && !/360p/.test(html));
 check("run 2 G2-2: comparison claims are qualified (Many downloaders, ads on many sites)", /Many downloaders take the whole video/.test(html) && /Ads on many free sites/.test(html) && !/Ads before every download/.test(html) && !/Other downloaders take/.test(html));
 check("run 2 G2-7: hero image served as WebP under 300 KB with PNG fallback", /<picture><source type="image\/webp" srcset="docs\/screenshot\.webp"/.test(html) && fs.statSync(path.join(ROOT, "docs/screenshot.webp")).size < 300 * 1024 && fs.existsSync(path.join(ROOT, "docs/screenshot.png")));
 check("install notes are cards, not loose paragraphs", (html.match(/class="(note|tile)[ "]/g) || []).length >= 4 && !/<div class="notes">\s*<p>/.test(html));
@@ -124,7 +124,7 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
   check("run 3: the Licence page carries every paragraph of the licence text word for word", paras.length >= 15 && missing.length === 0, paras.length + " paragraphs; missing: " + missing.map((m) => m.slice(0, 50)).join(" | "));
   const rootLic = fs.existsSync(path.join(ROOT, "LICENSE")) ? fs.readFileSync(path.join(ROOT, "LICENSE"), "utf8").replace(/\s+/g, " ").trim() : null;
   check("run 3: src/LICENSE.txt is the same text as LICENSE", rootLic === null || rootLic === lic.replace(/\s+/g, " ").trim());
-  const notices = norm(pageHtml["notices/"]);
+  const notices = pageHtml["notices/"].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   check("run 3: Notices page names ffmpeg (GPL v3), yt-dlp, Deno, Electron and Inter, with the corresponding-source link", ["ffmpeg", "yt-dlp", "Deno", "Electron", "Inter", "GNU General Public License v3.0 or later", "eugeneware/ffmpeg-static/releases/tag/b6.0"].every((w) => notices.includes(w) || pageHtml["notices/"].includes(w)));
   check("run 3: Privacy page says nothing is uploaded and reports only go when Send report is pressed", /Nothing you watch, mark or make is uploaded/.test(norm(pageHtml["privacy/"])) && /Nothing is sent unless you press Send report/.test(norm(pageHtml["privacy/"])));
   const { execFileSync } = require("child_process");
@@ -582,6 +582,36 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
     await page.waitForSelector(".status:has-text('could not load')");
     check("run 3: when the version list cannot load, What's new says so and points to the download page", /download page always has the newest version/.test(await page.locator(".status").first().innerText()));
     await ctx.close();
+  }
+  {
+    // Liam's audit run 5 (G5-5, G5-6, G5-8, G5-9, G5-10): the site says what the app does today.
+    const allText = Object.values(pageHtml).join("\n") + "\n" + read("README.md");
+    const says360 = (x) => /360p/.test(x);
+    check("run 13 sign-in: no page and no README says you get 360p without signing in (signing in is only for gated videos)", !says360(allText) && /age-restricted, members-only or private/.test(pageHtml[""]) && /gated video/.test(pageHtml["privacy/"]), (allText.match(/.{40}360p.{20}/) || [""])[0]);
+    check("run 13 sign-in negative control: the old closing line is caught", says360("Sign in to YouTube once for 1080p. Without it, clips come down at 360p."));
+    const soon = (x) => /Premiere Pro<\/b> is coming soon/.test(x) && /<b>Premiere Pro<\/b><span>coming soon<\/span>/.test(x);
+    check("run 13 Premiere: the landing page and README say Premiere Pro is coming soon, and neither offers it as a working handoff", soon(pageHtml[""]) && /Premiere Pro is coming soon/.test(read("README.md")) && !/Final Cut Pro, Premiere Pro/.test(allText));
+    check("run 13 Premiere negative control: the old handoff list is caught", !soon('<b>Final Cut Pro</b>, <b>Premiere Pro</b>, <b>DaVinci Resolve</b> or <b>CapCut</b> from the Clip menu.'));
+    const ticks = (pageHtml[""].match(/<\/svg>macOS[^<]*<\/span>/g) || []);
+    check("run 13 Linux: every copy of the closing tick list names Linux", ticks.length >= 1 && ticks.every((x) => /macOS, Windows and Linux/.test(x)), ticks[0]);
+    check("run 13 Linux negative control: the old tick text is caught", !/macOS, Windows and Linux/.test("</svg>macOS and Windows</span>"));
+    const notices = pageHtml["notices/"].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    check("run 13 notices: the Notices page lists bgutil (GPL v3.0, tag 2.0.2, source link), says where it ships, and no longer says it is not shipped", /bgutil-ytdlp-pot-provider/.test(notices) && /GPL v3\.0/.test(notices) && /resources\/pot-provider/.test(notices) && /Brainicism\/bgutil-ytdlp-pot-provider\/tree\/2\.0\.2/.test(notices) && !/not shipped|once it ships/i.test(notices) && read("src/notices.md") === read("THIRD-PARTY-NOTICES.md"));
+    check("run 13 notices negative control: the old wording is caught", /not shipped|once it ships/i.test("Not shipped in any Clipr release yet."));
+    const weights = async (extraCss) => {
+      const wc = await browser.newContext({ userAgent: WIN, viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+      await wc.route("https://api.github.com/**", (r) => r.abort());
+      const wp = await wc.newPage();
+      await wp.goto(url);
+      if (extraCss) await wp.addStyleTag({ content: extraCss });
+      await wp.waitForLoadState("networkidle");
+      const w = await wp.evaluate(() => [...new Set([...document.querySelectorAll("body *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => getComputedStyle(e).fontWeight))].sort());
+      await wc.close();
+      return w;
+    };
+    const used = await weights(), forced = await weights("h2 { font-weight: 600 !important; }");
+    check("run 13 weights: the landing page uses only Inter 400 and 500", used.every((w) => w === "400" || w === "500"), used.join());
+    check("run 13 weights negative control: a 600 heading would be seen", forced.includes("600"), forced.join());
   }
   await browser.close();
   server.close();

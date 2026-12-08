@@ -7,8 +7,8 @@
 **Only the seconds you need.**
 
 Stop downloading two-hour videos for forty seconds. Paste a link, mark the
-moments, and Clipr downloads just those, ready for Final Cut Pro, Premiere
-Pro, DaVinci Resolve or CapCut. No ads, no account, and nothing is uploaded.
+moments, and Clipr downloads just those, ready for Final Cut Pro, DaVinci
+Resolve or CapCut (Premiere Pro is coming soon). No ads, no account, and nothing is uploaded.
 Several moments can come down as one joined file.
 
 [![Latest release](https://img.shields.io/github/v/release/xxxxxLiam/clipr?label=latest&color=5FD8CA&style=flat-square)](https://github.com/xxxxxLiam/clipr/releases/latest)
@@ -44,7 +44,7 @@ Clipr is shaped around that loop rather than around a single download.
 | **Campaigns** | Several clients a day, each with its own folders, naming and clip bank. Nothing crosses between them. |
 | **Clip bank** | Import a block of timestamps once per video, categorise them, give them tiers, and work down the list. |
 | **Used-range memory** | Clipr remembers what you have already cut and marks it on the transcript, so you do not ship the same moment twice. |
-| **Editor handoff** | Pick Final Cut Pro, Premiere Pro, DaVinci Resolve or CapCut in the Clip menu. Final Cut (Mac only) gets the clip in a named library and event, with a project made for you. The others open with the file shown in Finder or File Explorer, ready to drop in. |
+| **Editor handoff** | Pick Final Cut Pro, DaVinci Resolve or CapCut in the Clip menu (Premiere Pro is coming soon). Final Cut (Mac only) gets the clip in a named library and event, with a project made for you. The others open with the file shown in Finder or File Explorer, ready to drop in. |
 | **Copy blocks** | Title, description, timestamps and the rest, each one click away. |
 | **Symbol palette** | Honorifics and other symbols that are a nuisance to type, copied exactly. |
 
@@ -137,16 +137,14 @@ link instead, because updating in place requires a signed app and Clipr is
 not signed yet. So Mac users re-download each version; it's two clicks, and
 the app tells you when there's one.
 
-## Getting 1080p
+## Signing in (gated videos only)
 
-YouTube serves 360p to anyone who is not signed in. Clipr asks once for a
-`cookies.txt` exported from your own browser, and walks you through it. The
-file stays on your computer and is never uploaded.
-
-You can skip it and work at 360p. The bar at the bottom of the window says
-"at 360p" while you are, and its **Sign in for 1080p** button opens the steps
-whenever you are ready. There is no quality setting to pick: clips come down at
-1080p, or the highest the video has.
+Most videos come down at up to 1080p, or the highest the video has, with no
+sign-in. Signing in is only for gated videos: age-restricted, members-only or
+private ones. For those Clipr asks once for a `cookies.txt` exported from your
+own browser, and walks you through it. The file stays on your computer and is
+never uploaded. You can skip it and still download every other video. There is
+no quality setting to pick.
 
 ## Something went wrong?
 
