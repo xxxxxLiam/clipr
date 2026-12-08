@@ -1506,7 +1506,7 @@
             if (window.cliprDl) window.cliprDl(box);
             if (list.length > 1) {
               box.appendChild(el("h2", { "class": "wn-earlier" }, "Earlier versions"));
-              var l = el("div", { "class": "wn-list" }); list.slice(1).filter(function (r) { return noted(r) || clean(r.body).length; }).forEach(function (r) { l.appendChild(row(r)); }); box.appendChild(l);
+              var l = el("div", { "class": "wn-list" }); list.slice(1).forEach(function (r) { l.appendChild(row(r)); }); box.appendChild(l);
             }
           })
           .catch(function () { box.textContent = ""; box.appendChild(el("p", { "class": "status" }, "The version list could not load. Check your connection and reload; the download page always has the newest version.")); });

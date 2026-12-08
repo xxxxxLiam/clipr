@@ -361,7 +361,7 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
     await page.goto(url + "whats-new/");
     await page.waitForSelector(".wn-latest");
     const body = await page.locator("#releases").innerText();
-    check("run 4: What's new puts the newest version first, in its own card, with Latest, and lists older ones after it; drafts are hidden", (await page.locator(".wn-latest h2").innerText()) === "Version 15.0.0" && (await page.locator(".wn-latest .chip.ice").innerText()) === "Latest" && (await page.locator(".wn-row > summary b").allInnerTexts()).join() === "Version 14.0.0,Version 12.0.0" && !/13\.0\.0|hidden draft/.test(body));
+    check("run 4: What's new puts the newest version first, in its own card, with Latest, and lists older ones after it; drafts are hidden", (await page.locator(".wn-latest h2").innerText()) === "Version 15.0.0" && (await page.locator(".wn-latest .chip.ice").innerText()) === "Latest" && (await page.locator(".wn-row > summary b").allInnerTexts()).join() === "Version 14.0.0,Version 12.0.0,Version 11.0.0" && !/13\.0\.0|hidden draft/.test(body));
     check("run 4: the latest card has a one-line intro, three numbered highlight tiles, jump pills that land on them, and 'Smaller updates' underneath", (await page.locator(".wn-intro").count()) === 1 && (await page.locator(".wn-sec").count()) === 3 && (await page.locator(".wn-pill").evaluateAll((a) => a.every((x, i) => x.getAttribute("href") === "#wn-h" + (i + 1) && x.getBoundingClientRect().height >= 44 && !!document.getElementById("wn-h" + (i + 1))))) && (await page.locator(".wn-num").allInnerTexts()).join() === "1,2,3" && (await page.locator(".wn-all > summary").innerText()) === "Smaller updates" && (await page.locator(".wn-all .wn-group").count()) === 3);
     check("run 4: What's new is flat: no grey container behind the latest version, the numbered sections or the earlier-versions list", await page.evaluate(() => [".wn-latest", ".wn-sec", ".wn-list"].every((s) => { const c = getComputedStyle(document.querySelector(s)); return c.backgroundColor === "rgba(0, 0, 0, 0)" && parseFloat(c.borderTopLeftRadius) === 0 && (s === ".wn-latest" ? c.borderTopWidth === "0px" : true); })));
     check("run 4: each version leads with a date chip above its title, as in the reference", (await page.locator(".wn-latest > time.wn-date svg").count()) === 1 && /25 November 2026/.test(await page.locator(".wn-latest > time.wn-date").innerText()));
@@ -371,7 +371,11 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
     await page.keyboard.press("Enter");
     const open = await page.locator(".wn-row").nth(1).innerText();
     check("run 5 G3-1: an earlier version without hand-written notes shows one plain line, never raw commit lines", /Smaller improvements and fixes/.test(open) && !/Plain thing|Fit keeps|MarkBar|skip release|refactor|chore|Release v12|Renderer:|A2-6|#146/.test(open), open);
-    check("run 5 G3-1: an earlier version with nothing to say (empty after cleaning) is hidden, not shown as '0 changes'", !/11\.0\.0/.test(body) && !/\b0 changes\b/.test(body));
+    const r11 = page.locator(".wn-row", { hasText: "11.0" });
+    if (await r11.count()) { await r11.first().locator("summary").focus(); await page.keyboard.press("Enter"); }
+    const t11 = (await r11.count()) ? await r11.first().innerText() : "";
+    check("run 6 G6-2: an earlier version with nothing to say after cleaning is still listed, with the plain line and its installers, never '0 changes'", (await r11.count()) === 1 && /Smaller improvements and fixes/.test(t11) && (await r11.first().locator(".wn-dls a").count()) === 3 && !/\b0 changes\b/.test(body));
+    check("run 6 G6-2 negative control: a list without the version fails the same test", !/11\.0/.test("Version 12.0.0 Smaller improvements and fixes"));
     check("run 4: each earlier version offers its three installers", (await page.locator(".wn-row").nth(1).locator(".wn-dls a").count()) === 3 && (await page.locator(".wn-row").nth(1).locator(".wn-dls a").first().getAttribute("href")).includes("/releases/download/v12.0.0/Clipr-macOS-AppleSilicon.dmg"));
     await ctx.close();
     for (const [vt, w] of [["v19.0.0", 1440], ["v19.0.0", 375], ["v19.1.0", 1440], ["v19.1.0", 375], ["v19.2.1", 1440], ["v19.2.1", 375]]) {
