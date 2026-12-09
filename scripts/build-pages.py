@@ -223,7 +223,7 @@ def md_to_html(md):
         if ln.startswith("```"):
             j = i + 1
             while not lines[j].startswith("```"): j += 1
-            out.append("<pre><code>%s</code></pre>" % esc("\n".join(lines[i + 1:j]))); i = j + 1; continue
+            out.append("<pre tabindex=\"0\" role=\"region\" aria-label=\"Code\"><code>%s</code></pre>" % esc("\n".join(lines[i + 1:j]))); i = j + 1; continue
         m = re.match(r"(#{1,3}) (.*)", ln)
         if m:
             if len(m.group(1)) == 1: i += 1; continue  # the page title is the hero
