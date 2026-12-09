@@ -617,6 +617,20 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
     check("run 13 weights: the landing page uses only Inter 400 and 500", used.every((w) => w === "400" || w === "500"), used.join());
     check("run 13 weights negative control: a 600 heading would be seen", forced.includes("600"), forced.join());
   }
+  {
+    const pres = (pageHtml["notices/"].match(/<pre[^>]*>/g) || []);
+    const focusable = (tags) => tags.length > 0 && tags.every((t) => /tabindex="0"/.test(t));
+    check("run 14 G6-4: every code block on Notices is keyboard-focusable, so it can be scrolled sideways without a mouse", focusable(pres), pres.join(" "));
+    check("run 14 G6-4 negative control: a bare <pre> is caught", !focusable(["<pre>"]));
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    const pg = await ctx.newPage();
+    await pg.goto(url + "notices/");
+    const pre = pg.locator("pre").first();
+    await pre.focus();
+    const sc = await pre.evaluate((e) => { const b = e.scrollLeft; e.scrollLeft = 1000; return { max: e.scrollWidth - e.clientWidth, moved: e.scrollLeft > b, focused: document.activeElement === e }; });
+    check("run 14 G6-4: at 375 px the code block takes focus and its overflow is reachable", sc.focused && (sc.max <= 0 || sc.moved), JSON.stringify(sc));
+    await ctx.close();
+  }
   await browser.close();
   server.close();
   console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
