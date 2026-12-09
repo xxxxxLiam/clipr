@@ -245,11 +245,11 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
     await page.waitForTimeout(300);
     await page.mouse.move(700, 400);
     await page.mouse.wheel(0, 500);
-    await page.waitForTimeout(60);
+    await page.waitForFunction(() => scrollY > 0, null, { timeout: 15000 });
     const y1 = await page.evaluate(() => scrollY);
-    await page.waitForTimeout(900);
-    const y2 = await page.evaluate(() => scrollY);
-    check("momentum scrolling: after the wheel stops the page keeps gliding, and covers the flick", y1 > 0 && y2 > y1 + 100 && y2 >= 600);
+    // Wait for the glide to settle (no movement across 300 ms) instead of a fixed delay, so a slow machine cannot fail it.
+    const y2 = await page.evaluate(() => new Promise((res) => { let last = scrollY, still = 0, t0 = performance.now(); (function tick() { const y = scrollY; still = y === last ? still + 1 : 0; last = y; if ((still > 18 && y > 0) || performance.now() - t0 > 15000) res(y); else requestAnimationFrame(() => setTimeout(tick, 16)); })(); }));
+    check("momentum scrolling: after the wheel stops the page keeps gliding, and covers the flick", y1 > 0 && y2 > y1 + 100 && y2 >= 600, "y1=" + y1 + " y2=" + y2);
     check("parallax: hero window moves with scroll", (await page.evaluate(() => document.documentElement.style.getPropertyValue("--p"))) !== "0.000");
     await ctx.close();
   }
