@@ -99,6 +99,12 @@ EXTRA_CSS = """
       .dl-mini .glyph { display: inline-flex; align-items: center; }
       .dl-mini .glyph svg { width: 16px; height: 16px; }
       .wn-latest { background: none; border: 0; padding: 0; }
+      .wn-pre { margin-top: 64px; padding: 24px; border: 1px solid var(--hairline-strong); border-radius: var(--r-panel); background: var(--panel); }
+      .wn-pre .wn-title h2 { font-size: 20px; }
+      .wn-pre-date { display: block; margin-top: 8px; color: var(--fg-dim); font-size: 13px; }
+      .wn-pre .wn-intro { margin-top: 16px; font-size: 15px; }
+      .wn-pre .wn-dls { margin-top: 16px; }
+      .wn-pre .wn-dls a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
       .wn-date { display: inline-flex; align-items: center; gap: 8px; color: var(--fg-dim); font-size: 13px; margin-bottom: 16px; }
       .wn-date svg { width: 14px; height: 14px; flex: none; }
       .wn-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -451,6 +457,19 @@ JS_WHATS_NEW = r"""
           }
           return c;
         }
+        // A pre-release is not the main download: one short block under the latest version, with its own Mac download, only when it has a hand-written entry.
+        function prerelease(r) {
+          var e = entry(r), c = el("section", { "class": "wn-pre", "aria-labelledby": "wn-pre-h" });
+          var top = el("div", { "class": "wn-title" });
+          top.appendChild(el("h2", { id: "wn-pre-h" }, "Version " + e.v)); top.appendChild(el("span", { "class": "chip" }, "Pre-release")); top.appendChild(el("span", { "class": "chip" }, "Mac only"));
+          c.appendChild(top);
+          c.appendChild(el("time", { "class": "wn-pre-date", datetime: r.published_at || "" }, when(r)));
+          c.appendChild(el("p", { "class": "wn-intro" }, "This is a test version, not the main download. Version " + (document.querySelector(".wn-latest h2") ? document.querySelector(".wn-latest h2").textContent.replace("Version ", "") : "") + " stays the main version. " + (e.intro || "")));
+          var d = el("div", { "class": "wn-dls" }); d.appendChild(el("a", { href: "https://github.com/xxxxxLiam/clipr/releases/download/" + r.tag_name + "/" + ASSETS[0][1] }, "Download the Mac pre-release"));
+          c.appendChild(d);
+          var all = el("details", { "class": "wn-all" }); all.appendChild(el("summary", {}, "What changed since the main version")); all.appendChild(groups(e.changes)); c.appendChild(all);
+          return c;
+        }
         function noted(r) { return !!notesFor(r); }
         function row(r) {
           var e = entry(r), plain = !noted(r), d = el("details", { "class": "wn-row" });
@@ -470,11 +489,14 @@ JS_WHATS_NEW = r"""
         }
         getAll(1, [])
           .then(function (list) {
+            var pres = list.filter(function (r) { return !r.draft && r.prerelease && r.published_at; });
             list = list.filter(function (r) { return !r.draft && !r.prerelease && r.published_at; });
             box.textContent = "";
             if (!list.length) { box.appendChild(el("p", { "class": "status" }, "No versions to list yet.")); return; }
             list = grouped(list);
             box.appendChild(latest(list[0]));
+            var pg = grouped(pres.filter(function (r) { return newer(list[0], r) > 0 && notesFor({ minor: parts(r)[0] + "." + parts(r)[1], rels: [r] }); }));
+            if (pg.length) box.appendChild(prerelease(pg.slice().sort(newer)[0]));
             if (window.cliprDl) window.cliprDl(box);
             if (list.length > 1) {
               box.appendChild(el("h2", { "class": "wn-earlier" }, "Earlier versions"));

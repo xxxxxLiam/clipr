@@ -469,6 +469,25 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
     check("run 4: a newest version with no hand-written notes still renders (no tiles, cleaned list, no earlier-versions block)", (await p2.locator(".wn-sec").count()) === 0 && /A new thing/.test(await p2.locator(".wn-latest").innerText()) && !/Another thing|skip release/.test(await p2.locator(".wn-latest").innerText()) && (await p2.locator(".wn-row").count()) === 0 && (await p2.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0);
     await c2.close();
     {
+      // 23 Dec: a pre-release newer than the latest, with a hand-written entry, shows as its own Mac-only block; the latest stays "Latest".
+      const rel = (tag, pre) => ({ tag_name: tag, published_at: "2026-12-23T10:00:00Z", draft: false, prerelease: pre, body: "- x" });
+      const run = async (feed) => {
+        const x = await browser.newContext({ userAgent: MAC, viewport: { width: 1280, height: 900 } });
+        await x.route("https://api.github.com/**", (r) => r.fulfill({ json: feed }));
+        const xp = await x.newPage();
+        await xp.goto(url + "whats-new/");
+        await xp.waitForSelector(".wn-latest");
+        await xp.waitForTimeout(300);
+        const out = { pre: await xp.locator(".wn-pre").count(), latest: await xp.locator(".wn-latest h2").innerText(), text: await xp.locator(".wn-pre").count() ? await xp.locator(".wn-pre").innerText() : "", href: await xp.locator(".wn-pre .wn-dls a").count() ? await xp.locator(".wn-pre .wn-dls a").getAttribute("href") : "" };
+        await x.close();
+        return out;
+      };
+      const withPre = await run([rel("v20.6.0", true), rel("v20.0.9", false)]);
+      check("run 15 pre-release: a newer pre-release shows its own Mac-only block with the Mac download, and the latest version stays Latest", withPre.pre === 1 && withPre.latest === "Version 20.0.9" && /Pre-release/.test(withPre.text) && /Mac only/.test(withPre.text) && /Version 20\.0\.9 stays the main version/.test(withPre.text) && withPre.href.endsWith("/v20.6.0/Clipr-macOS-AppleSilicon.dmg"), JSON.stringify(withPre));
+      const none = await run([rel("v21.0.0", true), rel("v20.0.9", false)]);
+      check("run 15 pre-release negative control: a pre-release with no hand-written entry, or an older one, shows no block", none.pre === 0 && (await run([rel("v19.0.0", true), rel("v20.0.9", false)])).pre === 0);
+    }
+    {
       // Liam, 8 Dec (audit run 5, G5-2): the fallback never shows internal commit lines, developer lines or private work. The private words are kept as hashes in the page; the test adds one harmless word through the same hook.
       const rel = (tag, d, body) => ({ tag_name: tag, published_at: d + "T10:00:00Z", draft: false, prerelease: false, body });
       const body = ["- Release v99.1.0", "- Videos open faster", "- Quiet internal tidy-up [skip release]", "- feat(engine): something for developers", "- Fix the saveFolderState helper", "- Zebra mode for the timeline"].join("\n");
