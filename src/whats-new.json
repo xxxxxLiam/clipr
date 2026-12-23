@@ -1,4 +1,67 @@
 {
+  "20.6": {
+    "interim": true,
+    "intro": "Easier sign-in, a steadier timeline and a smaller app.",
+    "highlights": [],
+    "cards": [],
+    "changes": [
+      {
+        "group": "New",
+        "title": "Sign in from the error",
+        "text": "When a link needs you signed in, the error has a Sign in button, and the link opens again once you are."
+      },
+      {
+        "group": "New",
+        "title": "Sign-in is optional",
+        "text": "Signing in is only for gated videos. Clipr remembers it after a restart."
+      },
+      {
+        "group": "Improved",
+        "title": "Saved videos",
+        "text": "A saved video that needs a sign-in stays in the workspace, so you never land back on the start screen."
+      },
+      {
+        "group": "Improved",
+        "title": "Pasted links",
+        "text": "A link you paste while a video is open now opens as a new tab, so a sign-in error shows at the top."
+      },
+      {
+        "group": "Improved",
+        "title": "Deleting",
+        "text": "Deleting a row asks you to click again to confirm, instead of holding the button."
+      },
+      {
+        "group": "Improved",
+        "title": "Timeline",
+        "text": "Clicking the timeline no longer pans or seeks by accident, and the wheel scrolls one way at a time."
+      },
+      {
+        "group": "Improved",
+        "title": "Playing",
+        "text": "Space plays the video as normal. Shift and Space plays a marked clip in order."
+      },
+      {
+        "group": "Improved",
+        "title": "In and Out times",
+        "text": "The first click or Tab into an In or Out time selects the whole time, so you can type over it."
+      },
+      {
+        "group": "Improved",
+        "title": "Shortcuts",
+        "text": "Press ? to open the list of keyboard shortcuts."
+      },
+      {
+        "group": "Improved",
+        "title": "Lighter app",
+        "text": "Tips no longer make the app redraw every second, and the app is smaller."
+      },
+      {
+        "group": "Fixed",
+        "title": "End of video label",
+        "text": "The End of video text no longer sits on top of the last clip and its trash button."
+      }
+    ]
+  },
   "20.0": {
     "interim": true,
     "intro": "Full 1080p downloads without signing in, a clearer prompt for gated videos, and many smaller fixes.",
