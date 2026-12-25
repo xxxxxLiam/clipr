@@ -6,7 +6,7 @@ Run from the repo root:  python3 scripts/build-pages.py   (add --out <dir> to wr
 Writes: download/ whats-new/ licence/ notices/ privacy/  (each an index.html)
 Re-run it after any change to index.html's <style>, nav, footer or closing section.
 """
-import html, os, re, sys
+import html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
@@ -36,7 +36,7 @@ def up(markup):
     """Re-point a landing-page fragment's own links for a page one folder down."""
     markup = markup.replace('href="#top"', 'href="../"')
     markup = re.sub(r'href="#(how|install)"', r'href="../#\1"', markup)
-    markup = re.sub(r'href="(download|whats-new|licence|notices|privacy)/"', r'href="../\1/"', markup)
+    markup = re.sub(r'href="(download|whats-new|licence|notices|privacy|download-part-of-a-youtube-video)/"', r'href="../\1/"', markup)
     return markup
 
 
@@ -508,7 +508,7 @@ JS_WHATS_NEW = r"""
 """.replace("__NOTES__", open(os.path.join(SRC, "whats-new.json"), encoding="utf-8").read())
 
 
-def page(slug, title, desc, crumb, h1, lead, facts_html, body_html, extra_script="", noscript="", wide=False):
+def page(slug, title, desc, crumb, h1, lead, facts_html, body_html, extra_script="", noscript="", wide=False, ld=""):
     canon = "https://xxxxxliam.github.io/clipr/%s/" % slug
     facts = '<div class="facts">%s</div>' % facts_html if facts_html else ""
     n = up(nav).replace("</header>", "</header>")
@@ -532,6 +532,7 @@ def page(slug, title, desc, crumb, h1, lead, facts_html, body_html, extra_script
     <meta property="og:image" content="https://xxxxxliam.github.io/clipr/docs/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="../fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+    {ld}
     <style>{page_style}{EXTRA_CSS}    </style>
   </head>
   <body>
@@ -565,6 +566,16 @@ def page(slug, title, desc, crumb, h1, lead, facts_html, body_html, extra_script
 """
 
 
+
+def faq_page(items):
+    """Visible FAQ markup plus the matching FAQPage JSON-LD (the structured data only ever repeats what the page shows)."""
+    body = "".join('<h3>%s</h3>\n<p>%s</p>\n' % (q, a) for q, a in items)
+    plain = lambda t: re.sub(r"<[^>]+>", "", html.unescape(t))
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in items]}
+    return body, '<script type="application/ld+json">%s</script>' % json.dumps(data, ensure_ascii=False)
+
+
 OS_TILES = """
 <a class="os" href="https://github.com/xxxxxLiam/clipr/releases/latest/download/Clipr-macOS-AppleSilicon.dmg"><h2>macOS</h2><p>Apple Silicon (M1 and newer)</p></a>
 <a class="os" href="https://github.com/xxxxxLiam/clipr/releases/latest/download/Clipr-Windows-x64-Setup.exe"><h2>Windows</h2><p>64-bit Windows</p></a>
@@ -584,6 +595,40 @@ WN_SKELETON = (
     '</div>'
 )
 
+PART_FAQ = [
+    ("Can I download just part of a YouTube video?",
+     "Yes. In Clipr you paste the link, mark where the moment starts and ends, and press Clip. Only that section is downloaded, not the whole video."),
+    ("Do I have to download the whole video first?",
+     "No. Clipr asks YouTube for just the section you marked, so a 40-second moment from a two-hour video comes down as 40 seconds."),
+    ("Is it free? Do I need an account?",
+     "Clipr is free, including for paid client work. There is no account to make and there are no ads."),
+    ("Is my video uploaded anywhere?",
+     "No. Everything runs on your computer and the clip goes straight to the folder you chose. Nothing you watch, mark or make is uploaded to us."),
+    ("What quality can I get?",
+     "Up to 1080p with no sign-in. Signing in is only needed for age-restricted, members-only or private videos. Each clip can be up to 10 minutes long."),
+    ("Which computers does it run on?",
+     "macOS (Apple Silicon), Windows (64-bit) and Linux (64-bit). See the <a href=\"../download/\">download page</a>."),
+    ("Where do the clips go?",
+     "To the folder you choose, ready to open in Final Cut Pro, DaVinci Resolve or CapCut. Premiere Pro is coming soon."),
+    ("Should I use a website or Clipr?",
+     "For one quick clip, a website that cuts a YouTube video is fine. Clipr is built for people who cut several clips a day: it runs on your computer, keeps clips in folders per campaign, and needs no account."),
+    ("Is it allowed?",
+     "Only download videos you have the right to use. YouTube's terms and the video owner's rights still apply, whichever tool you use."),
+]
+PART_BODY_TOP = """
+<h2 id="how">How to download part of a YouTube video with Clipr</h2>
+<ol>
+<li><strong>Install Clipr.</strong> Get it from the <a href="../download/">download page</a>. It is free and takes under a minute.</li>
+<li><strong>Paste the YouTube link.</strong> The video opens in Clipr so you can watch and listen to find your moment.</li>
+<li><strong>Mark the moment.</strong> Drag on the timeline to set where it starts and ends. You can type exact times too.</li>
+<li><strong>Press Clip.</strong> Clipr downloads only that section, not the rest of the video, and saves it to your folder.</li>
+</ol>
+<p>That is the whole job. Two-hour videos take the same few steps as five-minute ones.</p>
+<h2 id="why-not-whole">Why not download the whole video?</h2>
+<p>Downloading a long video to keep forty seconds wastes time and disk space, and you then have to find and cut the moment again in your editor. Clipr takes only the moments you mark, so the file you get is the file you need.</p>
+<h2 id="faq">Questions people ask</h2>
+"""
+
 pages = {
     "download": page(
         "download", "Download Clipr", "Download Clipr for macOS, Windows or Linux. Free, including for paid client work. No ads, no account.",
@@ -591,6 +636,13 @@ pages = {
         '<h2 id="first-launch">First time opening it?</h2>\n<p>Your computer asks once because Clipr is not signed with a paid certificate yet. It means &ldquo;unknown publisher&rdquo;, not &ldquo;unsafe&rdquo;. The <a href="../#install">install steps</a> take under a minute.</p>\n'
         '<h2 id="older">Older versions</h2>\n<p>Every version, with what changed in it and its installers, is on <a href="../whats-new/">What&rsquo;s new</a>.</p>',
         'if (location.hash === "#older") location.replace("../whats-new/");', ''),
+    "download-part-of-a-youtube-video": (lambda faq: page(
+        "download-part-of-a-youtube-video", "Download part of a YouTube video",
+        "Download only the part of a YouTube video you need. Paste a link, mark the start and end, and Clipr saves just that section. Free, no account, runs on your computer.",
+        "Download part of a YouTube video", "Download part of a YouTube video",
+        "Paste a link, mark the moment, get only that section.",
+        '<div><h2>Just the section</h2><p>Not the whole video.</p></div><div><h2>Free, no account</h2><p>No ads and nothing to sign up for.</p></div><div><h2>On your computer</h2><p>Nothing you watch or make is uploaded.</p></div>',
+        PART_BODY_TOP + faq[0], ld=faq[1]))(faq_page(PART_FAQ)),
     "whats-new": page(
         "whats-new", "What's new", "What changed in each version of Clipr, newest first.",
         "What's new", "What&rsquo;s new", "Every version of Clipr, newest first.", "",
