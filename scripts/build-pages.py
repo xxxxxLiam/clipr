@@ -36,7 +36,7 @@ def up(markup):
     """Re-point a landing-page fragment's own links for a page one folder down."""
     markup = markup.replace('href="#top"', 'href="../"')
     markup = re.sub(r'href="#(how|install)"', r'href="../#\1"', markup)
-    markup = re.sub(r'href="(download|whats-new|licence|notices|privacy|download-part-of-a-youtube-video)/"', r'href="../\1/"', markup)
+    markup = re.sub(r'href="(download|whats-new|licence|notices|privacy|download-part-of-a-youtube-video|download-multiple-parts-and-join)/"', r'href="../\1/"', markup)
     return markup
 
 
@@ -629,6 +629,40 @@ PART_BODY_TOP = """
 <h2 id="faq">Questions people ask</h2>
 """
 
+JOIN_FAQ = [
+    ("Can I download several parts of one YouTube video?",
+     "Yes. In Clipr you mark each moment on the timeline, add as many parts as you need, and press Clip. Only those parts are downloaded."),
+    ("Can the parts come down as one file?",
+     "Yes. Parts you add to the same clip are joined into one file, so you get a single video instead of a pile of pieces to stitch together."),
+    ("What if I want each moment as its own clip?",
+     "Mark each one as its own clip instead. Each clip is saved as a separate file in your folder."),
+    ("Is it free? Do I need an account?",
+     "Clipr is free, including for paid client work. There is no account to make and there are no ads."),
+    ("Is anything uploaded?",
+     "No. Cutting, downloading and joining all happen on your computer, and the file goes straight to the folder you chose."),
+    ("Do other tools do this too?",
+     "Some websites can join sections as well. Clipr does it in a desktop app, so nothing goes through a website, and it keeps your clips in a folder for each campaign."),
+    ("Where does the joined file go?",
+     "To the folder you choose, ready to open in Final Cut Pro, DaVinci Resolve or CapCut. Premiere Pro is coming soon."),
+    ("How long can a clip be?",
+     "Up to 10 minutes. Only download videos you have the right to use, because YouTube's terms and the video owner's rights still apply."),
+]
+JOIN_BODY_TOP = """
+<h2 id="how">How to download several parts and join them</h2>
+<ol>
+<li><strong>Paste the YouTube link</strong> into <a href="../download/">Clipr</a> and find your first moment.</li>
+<li><strong>Mark it</strong> by dragging on the timeline, or type the exact start and end.</li>
+<li><strong>Add another part</strong> and mark the next moment. Each part shows on the timeline, with the total length.</li>
+<li><strong>Press Clip.</strong> Clipr downloads only those parts and joins them into one file in your folder.</li>
+</ol>
+<p>For example, a 12-second moment near the start and a 42-second moment later in a two-hour video come down together as one 54-second file.</p>
+<h2 id="why-join">Why join them as you download?</h2>
+<p>Downloading the whole video and cutting the pieces together later takes longer, and you carry two hours of video around for a minute of use. Joining while you download gives you the finished piece straight away. The first step in <a href="../download-part-of-a-youtube-video/">downloading part of a YouTube video</a> is the same, just with more than one part.</p>
+<h2 id="campaigns">Keep each campaign in its own folder</h2>
+<p>If you clip for several campaigns a day, Clipr keeps each campaign's clips in its own folder, so every joined file lands where it belongs.</p>
+<h2 id="faq">Questions people ask</h2>
+"""
+
 pages = {
     "download": page(
         "download", "Download Clipr", "Download Clipr for macOS, Windows or Linux. Free, including for paid client work. No ads, no account.",
@@ -643,6 +677,13 @@ pages = {
         "Paste a link, mark the moment, get only that section.",
         '<div><h2>Just the section</h2><p>Not the whole video.</p></div><div><h2>Free, no account</h2><p>No ads and nothing to sign up for.</p></div><div><h2>On your computer</h2><p>Nothing you watch or make is uploaded.</p></div>',
         PART_BODY_TOP + faq[0], ld=faq[1]))(faq_page(PART_FAQ)),
+    "download-multiple-parts-and-join": (lambda faq: page(
+        "download-multiple-parts-and-join", "Download multiple parts of a YouTube video and join them",
+        "Download several parts of a YouTube video and join them into one file as you go. Free, no account, runs on your computer, nothing uploaded.",
+        "Download multiple parts and join them", "Download multiple parts and join them",
+        "Mark several moments, get one file.",
+        '<div><h2>Several parts</h2><p>Mark as many moments as you need.</p></div><div><h2>One file</h2><p>Joined as they download.</p></div><div><h2>Free, no account</h2><p>On your computer, nothing uploaded.</p></div>',
+        JOIN_BODY_TOP + faq[0], ld=faq[1]))(faq_page(JOIN_FAQ)),
     "whats-new": page(
         "whats-new", "What's new", "What changed in each version of Clipr, newest first.",
         "What's new", "What&rsquo;s new", "Every version of Clipr, newest first.", "",
