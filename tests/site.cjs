@@ -79,7 +79,7 @@ check("closing card is an Ice gradient with a Frost sunrise and dark text", /gra
 check("PowerShell line does not hard-code the filename", !/Unblock-File[^<]*Setup\.exe"/.test(html) && /Clipr-Windows-x64-Setup\*\.exe/.test(html));
 
 // ---- run 3: the site's own pages (no trip to GitHub for pages), shared design, full-bleed closing section
-const PAGES = ["", "download/", "whats-new/", "licence/", "notices/", "privacy/"];
+const PAGES = ["", "download/", "whats-new/", "licence/", "notices/", "privacy/", "download-part-of-a-youtube-video/"];
 const pageHtml = Object.fromEntries(PAGES.map((p) => [p, read(p + "index.html")]));
 const NAMES = { download: "download/", "whats-new": "whats-new/", licence: "licence/", notices: "notices/", privacy: "privacy/" };
 for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!pageHtml[p] && /<h1>/.test(pageHtml[p]));
