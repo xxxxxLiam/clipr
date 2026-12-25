@@ -36,7 +36,7 @@ def up(markup):
     """Re-point a landing-page fragment's own links for a page one folder down."""
     markup = markup.replace('href="#top"', 'href="../"')
     markup = re.sub(r'href="#(how|install)"', r'href="../#\1"', markup)
-    markup = re.sub(r'href="(download|whats-new|licence|notices|privacy|download-part-of-a-youtube-video|download-multiple-parts-and-join)/"', r'href="../\1/"', markup)
+    markup = re.sub(r'href="(download|whats-new|licence|notices|privacy|download-part-of-a-youtube-video|download-multiple-parts-and-join|clipr-vs-web-cutters)/"', r'href="../\1/"', markup)
     return markup
 
 
@@ -663,6 +663,28 @@ JOIN_BODY_TOP = """
 <h2 id="faq">Questions people ask</h2>
 """
 
+VS_BODY = """
+<p>There are four common ways to get part of a YouTube video. Here is how they differ, in plain terms. Checked on 25 December 2026. Tools change, so check the ones you use.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Comparison"><table><thead><tr><th></th><th>Clipr</th><th>A web cutter</th><th>yt-dlp</th><th>Download the whole video</th></tr></thead><tbody>
+<tr><th>What it is</th><td>A desktop app</td><td>A website</td><td>A command-line program</td><td>Any downloader, then your editor</td></tr>
+<tr><th>Cost</th><td>Free</td><td>Many have a free tier and paid plans</td><td>Free</td><td>Free or paid</td></tr>
+<tr><th>Account</th><td>No</td><td>Varies by site and feature</td><td>No</td><td>Varies</td></tr>
+<tr><th>Several parts as one file</th><td>Yes</td><td>Some sites can</td><td>You work it out with commands</td><td>You cut and join it yourself</td></tr>
+<tr><th>Timeline and preview</th><td>Yes</td><td>Usually a simple slider</td><td>No, you type times</td><td>In your editor</td></tr>
+<tr><th>Where the work happens</th><td>On your computer</td><td>Usually on the site's servers</td><td>On your computer</td><td>On your computer</td></tr>
+<tr><th>Long video, short moment</th><td>Downloads only the moment</td><td>Downloads only the moment</td><td>Can download only a section</td><td>Downloads all of it first</td></tr>
+</tbody></table></div>
+<h2 id="web-cutter">When a web cutter is the better choice</h2>
+<p>If you need one quick clip, once in a while, and do not want to install anything, a web cutter is fine and usually the fastest way. Several are good at exactly that.</p>
+<h2 id="ytdlp">When yt-dlp is the better choice</h2>
+<p>If you are comfortable with the command line and want to script downloads, yt-dlp is powerful and free. It has no timeline, so you type the start and end times yourself.</p>
+<h2 id="whole">When downloading the whole video is fine</h2>
+<p>For a short video, or when you want all of it, there is no need to cut anything while downloading.</p>
+<h2 id="clipr">When Clipr is the better choice</h2>
+<p>Clipr is for people who cut several clips a day from long videos: you watch, mark the moments on a timeline, and download only those, with several parts joined into one file if you want. It runs on your computer, needs no account, and keeps each campaign's clips in its own folder. Read more about <a href="../download-part-of-a-youtube-video/">downloading part of a YouTube video</a> or <a href="../download-multiple-parts-and-join/">joining several parts</a>, or <a href="../download/">download Clipr</a>.</p>
+<p>Only download videos you have the right to use. YouTube's terms and the video owner's rights apply whichever tool you choose.</p>
+"""
+
 pages = {
     "download": page(
         "download", "Download Clipr", "Download Clipr for macOS, Windows or Linux. Free, including for paid client work. No ads, no account.",
@@ -684,6 +706,12 @@ pages = {
         "Mark several moments, get one file.",
         '<div><h2>Several parts</h2><p>Mark as many moments as you need.</p></div><div><h2>One file</h2><p>Joined as they download.</p></div><div><h2>Free, no account</h2><p>On your computer, nothing uploaded.</p></div>',
         JOIN_BODY_TOP + faq[0], ld=faq[1]))(faq_page(JOIN_FAQ)),
+    "clipr-vs-web-cutters": page(
+        "clipr-vs-web-cutters", "Clipr vs web cutters, yt-dlp and downloading the whole video",
+        "How Clipr compares with web cutters, yt-dlp and downloading a whole video when you only need part of it, and when each one is the better choice.",
+        "Clipr vs web cutters", "Clipr vs web cutters and yt-dlp",
+        "Four ways to get part of a YouTube video, and when each fits.", "",
+        VS_BODY, wide=True),
     "whats-new": page(
         "whats-new", "What's new", "What changed in each version of Clipr, newest first.",
         "What's new", "What&rsquo;s new", "Every version of Clipr, newest first.", "",
