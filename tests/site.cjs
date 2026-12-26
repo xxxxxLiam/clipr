@@ -612,9 +612,9 @@ for (const [n, p] of Object.entries(NAMES)) check(`run 3: ${n} page exists`, !!p
     const says360 = (x) => /360p/.test(x);
     check("run 13 sign-in: no page and no README says you get 360p without signing in (signing in is only for gated videos)", !says360(allText) && /age-restricted, members-only or private/.test(pageHtml[""]) && /gated video/.test(pageHtml["privacy/"]), (allText.match(/.{40}360p.{20}/) || [""])[0]);
     check("run 13 sign-in negative control: the old closing line is caught", says360("Sign in to YouTube once for 1080p. Without it, clips come down at 360p."));
-    const soon = (x) => /Premiere Pro<\/b> is coming soon/.test(x) && /<b>Premiere Pro<\/b><span>coming soon<\/span>/.test(x);
-    check("run 13 Premiere: the landing page and README say Premiere Pro is coming soon, and neither offers it as a working handoff", soon(pageHtml[""]) && /Premiere Pro is coming soon/.test(read("README.md")) && !/Final Cut Pro, Premiere Pro/.test(allText));
-    check("run 13 Premiere negative control: the old handoff list is caught", !soon('<b>Final Cut Pro</b>, <b>Premiere Pro</b>, <b>DaVinci Resolve</b> or <b>CapCut</b> from the Clip menu.'));
+    const soon = (x) => /Premiere Pro[^.]{0,40}coming soon/i.test(x) || /<b>Premiere Pro<\/b><span>coming soon<\/span>/.test(x);
+    check("run 13 Premiere: no page, README or share text says Premiere Pro is coming soon, and the landing page names it beside Final Cut Pro, DaVinci Resolve and CapCut", !soon(Object.entries(pageHtml).filter(([k]) => k !== "whats-new/").map(([, v]) => v).join("\n")) /* old release notes may say it */ && !soon(read("README.md")) && /<b>Final Cut Pro<\/b><b>Premiere Pro<\/b><b>DaVinci Resolve<\/b><b>CapCut<\/b>/.test(pageHtml[""]) && /Open the clip in <b>Final Cut Pro<\/b>, <b>Premiere Pro<\/b>, <b>DaVinci Resolve<\/b> or <b>CapCut<\/b>/.test(pageHtml[""]));
+    check("run 13 Premiere negative control: the old coming-soon wording is caught", soon('<b>Premiere Pro</b><span>coming soon</span>') && soon("Premiere Pro is coming soon."));
     const ticks = (pageHtml[""].match(/<\/svg>macOS[^<]*<\/span>/g) || []);
     check("run 13 Linux: every copy of the closing tick list names Linux", ticks.length >= 1 && ticks.every((x) => /macOS, Windows and Linux/.test(x)), ticks[0]);
     check("run 13 Linux negative control: the old tick text is caught", !/macOS, Windows and Linux/.test("</svg>macOS and Windows</span>"));

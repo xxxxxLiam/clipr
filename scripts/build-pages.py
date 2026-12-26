@@ -609,7 +609,7 @@ PART_FAQ = [
     ("Which computers does it run on?",
      "macOS (Apple Silicon), Windows (64-bit) and Linux (64-bit). See the <a href=\"../download/\">download page</a>."),
     ("Where do the clips go?",
-     "To the folder you choose, ready to open in Final Cut Pro, DaVinci Resolve or CapCut. Premiere Pro is coming soon."),
+     "To the folder you choose, ready to open in Final Cut Pro, Premiere Pro, DaVinci Resolve or CapCut."),
     ("Should I use a website or Clipr?",
      "For one quick clip, a website that cuts a YouTube video is fine. Clipr is built for people who cut several clips a day: it runs on your computer, keeps clips in folders per campaign, and needs no account."),
     ("Is it allowed?",
@@ -643,7 +643,7 @@ JOIN_FAQ = [
     ("Do other tools do this too?",
      "Some websites can join sections as well. Clipr does it in a desktop app, so nothing goes through a website, and it keeps your clips in a folder for each campaign."),
     ("Where does the joined file go?",
-     "To the folder you choose, ready to open in Final Cut Pro, DaVinci Resolve or CapCut. Premiere Pro is coming soon."),
+     "To the folder you choose, ready to open in Final Cut Pro, Premiere Pro, DaVinci Resolve or CapCut."),
     ("How long can a clip be?",
      "Up to 10 minutes. Only download videos you have the right to use, because YouTube's terms and the video owner's rights still apply."),
 ]
